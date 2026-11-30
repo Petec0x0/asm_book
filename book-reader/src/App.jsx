@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Link, useParams, useLocation } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import MarkdownRenderer from './components/MarkdownRenderer';
@@ -9,7 +9,18 @@ import HomePage from './components/HomePage';
 import AboutPage from './components/AboutPage';
 import { lessonUrl, lessonCandidates, isLegacyLessonUrl } from './lib/routes';
 import { useTitle } from './lib/useTitle';
+import { trackPageView } from './lib/track';
 import { Menu, X, Cpu } from 'lucide-react';
+
+// Counts a page view on the first load and on every client-side route change.
+// Mounted inside <Router> so it sees navigation that never reloads the page.
+const PageViewTracker = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    trackPageView();
+  }, [pathname]);
+  return null;
+};
 
 const ReaderView = () => {
   const { '*': slug } = useParams();
@@ -51,6 +62,7 @@ function App() {
 
   return (
     <Router>
+      <PageViewTracker />
       <div className="mobile-header">
         <Link to="/" className="sidebar-title sidebar-home-link flex items-center gap-2" style={{ marginBottom: 0 }} onClick={() => setIsSidebarOpen(false)}>
           <Cpu size={20} className="text-cyan-400" />
